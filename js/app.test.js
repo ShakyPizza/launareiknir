@@ -1,4 +1,5 @@
 import { initPage } from './app.js';
+import { CURRENT_TAX_PROFILE } from './tax-tables.js';
 
 function setupDom() {
   document.body.innerHTML = `
@@ -32,11 +33,23 @@ function getRequired(root, selector) {
 
 describe('live calculator app', () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(CURRENT_TAX_PROFILE.year + '-12-15T12:00:00Z'));
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     localStorage.clear();
     document.body.innerHTML = '';
     delete document.documentElement.dataset.theme;
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('blocks an expired profile and displays an accessible warning', () => {
+    setupDom();
+    vi.setSystemTime(new Date(CURRENT_TAX_PROFILE.effectiveUntil + 'T00:00:00Z'));
+    expect(initPage(document)).toBeNull();
+    expect(document.querySelector('#current-calculator-root [role="alert"]')?.textContent).toContain('Útreikningar eru óvirkir');
+    expect(document.querySelector('[data-role="salary-range"]')).toBeNull();
   });
 
   it('renders the current-system calculator and updates it from the salary input', () => {

@@ -6,10 +6,6 @@
 
 import {
   CURRENT_TAX_PROFILE,
-  PENSION_FUND_RATE,
-  EMPLOYER_PENSION_RATE,
-  EMPLOYER_SEREIGN_MATCH_RATE,
-  DEFAULT_VACATION_PERCENT,
   MAX_GROSS_SALARY,
 } from './tax-tables.js';
 
@@ -127,19 +123,19 @@ export function calculate({
   useSpouseAllowance = false,
   usePensionFund = true,
   payVacationWithSalary = false,
-  vacationPercent = DEFAULT_VACATION_PERCENT,
+  vacationPercent,
   additionalPensionPct = 2,
   unionFeePct = 0,
 }, taxProfile = CURRENT_TAX_PROFILE) {
   const gross = clampSalary(grossMonthly);
-  const normalizedVacationPercent = clampVacationPercent(vacationPercent);
+  const normalizedVacationPercent = clampVacationPercent(vacationPercent ?? taxProfile.defaultVacationPercent);
   const vacationPayAmount = payVacationWithSalary
     ? Math.round(gross * (normalizedVacationPercent / 100))
     : 0;
   const salaryWithVacation = gross + vacationPayAmount;
 
   const pensionFundAmount = usePensionFund
-    ? Math.round(salaryWithVacation * PENSION_FUND_RATE)
+    ? Math.round(salaryWithVacation * taxProfile.pensionRates.employee)
     : 0;
   const additionalPensionAmount = Math.round(salaryWithVacation * (additionalPensionPct / 100));
   const totalPensionAmount      = pensionFundAmount + additionalPensionAmount;
@@ -169,10 +165,10 @@ export function calculate({
 
   const employerContributionBase = salaryWithVacation;
   const employerPensionAmount = Math.round(
-    employerContributionBase * EMPLOYER_PENSION_RATE
+    employerContributionBase * taxProfile.pensionRates.employer
   );
   const employerSereignMatch  = additionalPensionPct > 0
-    ? Math.round(employerContributionBase * EMPLOYER_SEREIGN_MATCH_RATE)
+    ? Math.round(employerContributionBase * taxProfile.pensionRates.employerSereignMatch)
     : 0;
   const totalEmployerCost = gross + vacationPayAmount + employerPensionAmount + employerSereignMatch;
   // Kept as calculation data, but not displayed in the chart:
