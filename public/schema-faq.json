@@ -23,7 +23,7 @@
       "name": "Tekur reiknivélin mið af lífeyrissjóði og séreign?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Já. Reiknivélin sýnir áhrif 4% lífeyrissjóðsiðgjalds og valkvæðrar séreignar á bæði skattstofn og útborguð laun."
+        "text": "Já. Reiknivélin sýnir áhrif lífeyrissjóðsiðgjalds og valkvæðrar séreignar á bæði skattstofn og útborguð laun."
       }
     },
     {
@@ -31,7 +31,7 @@
       "name": "Er þetta opinber launareiknivél?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Nei alls ekki, þetta er sjálfstæður launareiknir til viðmiðunar sem byggir á opinberum heimildum frá Skattinum fyrir árið 2026. Í guðanna bænum ekki vaða í mannauðssviðið með upplýsingar frá þessari reiknivél."
+        "text": "Nei alls ekki, þetta er sjálfstæður launareiknir til viðmiðunar sem byggir á opinberum heimildum frá Skattinum fyrir skattárið sem tilgreint er á síðunni. Í guðanna bænum ekki vaða í mannauðssviðið með upplýsingar frá þessari reiknivél."
       }
     }
   ]
