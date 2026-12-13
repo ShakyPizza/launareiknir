@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Launareiknir fyrir nettólaun á Íslandi — 2026</title>
-  <meta name="description" content="Launareiknir fyrir Ísland 2026. Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð miðað við staðgreiðslureglur á Íslandi.">
-  <meta name="keywords" content="launareiknir, nettólaun, brúttólaun, skatt, Ísland, 2026, staðgreiðsla, persónuafslátt, lífeyrissjóður, launareikni">
+  <title>Launareiknir fyrir nettólaun á Íslandi — {{TAX_YEAR}}</title>
+  <meta name="description" content="Launareiknir fyrir Ísland {{TAX_YEAR}}. Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð miðað við staðgreiðslureglur á Íslandi.">
+  <meta name="keywords" content="launareiknir, nettólaun, brúttólaun, skatt, Ísland, {{TAX_YEAR}}, staðgreiðsla, persónuafslátt, lífeyrissjóður, launareikni">
   <link rel="canonical" href="https://www.launareiknir.benediktorri.is/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <meta name="robots" content="index,follow">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="is_IS">
   <meta property="og:site_name" content="Launareiknir">
-  <meta property="og:title" content="Launareiknir 2026 á Íslandi — Reiknaðu nettólaun, brúttólaun og skatt">
-  <meta property="og:description" content="Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð á Íslandi með launareikni fyrir 2026.">
+  <meta property="og:title" content="Launareiknir {{TAX_YEAR}} á Íslandi — Reiknaðu nettólaun, brúttólaun og skatt">
+  <meta property="og:description" content="Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð á Íslandi með launareikni fyrir {{TAX_YEAR}}.">
   <meta property="og:url" content="https://www.launareiknir.benediktorri.is/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Launareiknir 2026 á Íslandi">
-  <meta name="twitter:description" content="Reiknaðu nettólaun, brúttólaun og skatt á Íslandi með einföldum launareikni fyrir 2026.">
+  <meta name="twitter:title" content="Launareiknir {{TAX_YEAR}} á Íslandi">
+  <meta name="twitter:description" content="Reiknaðu nettólaun, brúttólaun og skatt á Íslandi með einföldum launareikni fyrir {{TAX_YEAR}}.">
   <meta name="referrer" content="no-referrer">
   <meta name="google-site-verification" content="d1awxVT1mu-ORgdfFxVSTtlvQqYJ4lh547JEboOcgcc">
   <meta name="rabbit-verification" content="rbt_7928a0f5f02052ca38ef63049b0d5cf7">
@@ -53,7 +53,7 @@
       <div class="site-header__inner">
         <div>
           <h1 class="site-header__title">Launareiknir fyrir nettólaun á Íslandi</h1>
-          <p class="site-header__subtitle">Brúttólaun, skattur og lífeyrir 2026</p>
+          <p class="site-header__subtitle">Brúttólaun, skattur og lífeyrir {{TAX_YEAR}}</p>
         </div>
         <div class="site-header__controls">
           <a
@@ -90,7 +90,7 @@
               <rect x="11.42" y="11.98" width="1.5" height="2" transform="rotate(45 11.42 11.98)"/>
             </svg>
           </button>
-          <span class="site-header__badge">BOP | 2026</span>
+          <span class="site-header__badge">BOP | {{TAX_YEAR}}</span>
         </div>
       </div>
     </div>
@@ -101,22 +101,22 @@
     <div class="container site-main__stack">
       <section class="seo-intro" aria-labelledby="seo-intro-title">
         <div class="seo-intro__content">
-          <h2 id="seo-intro-title">Reiknaðu nettólaun, brúttólaun og skatt á Íslandi fyrir 2026</h2>
+          <h2 id="seo-intro-title">Reiknaðu nettólaun, brúttólaun og skatt á Íslandi fyrir {{TAX_YEAR}}</h2>
           <p>
             Þessi launareiknir sýnir hvernig brúttólaun skiptast í nettólaun,
             staðgreiðslu, persónuafslátt og lífeyrissjóði. Reiknivélin er miðuð við mánaðarlaun
-            og byggir á opinberum staðgreiðslureglum fyrir árið 2026.
+            og byggir á opinberum staðgreiðslureglum fyrir árið {{TAX_YEAR}}.
           </p>
           <p>
-            Þú getur séð áhrif persónuafsláttar, 4% lífeyrissjóðsiðgjalds og séreignarsparnaðar.
+            Þú getur séð áhrif persónuafsláttar, {{TAX_EMPLOYEE_PENSION}} lífeyrissjóðsiðgjalds og séreignarsparnaðar.
             Markmiðið er að gera samanburð á brúttólaunum og nettólaunum einfaldan og setja fram
             á myndrænan hátt fyrir launafólk á Íslandi.
           </p>
         </div>
       </section>
 
-      <section class="calculator-section" aria-label="Núverandi skattkerfi 2026">
-        <div id="current-calculator-root"></div>
+      <section class="calculator-section" aria-label="Núverandi skattkerfi {{TAX_YEAR}}">
+        <div id="current-calculator-root"><p role="status">Reiknivélin bíður eftir staðfestingu gildistíma skattaprófíls.</p></div>
       </section>
 
       <section class="seo-content" aria-labelledby="seo-content-title">
@@ -136,11 +136,10 @@
             </p>
             <h3>Útreikningur skref fyrir skref</h3>
             <p>
-              Reiknivélin notar opinberar staðgreiðslureglur Íslands fyrir árið 2026. Fyrst eru dregin
-              álagningarframlög (lífeyrissjóður 4% og valkvæð séreign 0–4%) frá brúttólaunum til að
-              finna skattstofn. Síðan er tekjuskattur reiknaður í þrepum samkvæmt þrem skattþrepum:
-              31,49% fyrir laun upp að 498.122 kr., 37,99% fyrir 498.123 til 1.398.450 kr., og 46,29%
-              fyrir allt sem yfir 1.398.450 kr. Loks er persónuafsláttur (72.492 kr./mánuð) dreginn
+              Reiknivélin notar opinberar staðgreiðslureglur Íslands fyrir árið {{TAX_YEAR}}. Fyrst eru dregin
+              álagningarframlög (lífeyrissjóður {{TAX_EMPLOYEE_PENSION}} og valkvæð séreign 0–{{TAX_ADDITIONAL_MAX}}) frá brúttólaunum til að
+              finna skattstofn. Síðan er staðgreiðsla reiknuð af skattstofni í þrepum:
+              {{TAX_BRACKETS}}. Loks er persónuafsláttur ({{TAX_ALLOWANCE}} kr./mánuð) dreginn
               frá útreiknaðri staðgreiðslu. Nettólaun eru þá fundin með því að draga heildariðgjöld og
               staðgreiðslu frá brúttólaunum.
             </p>
@@ -167,7 +166,7 @@
               <div class="faq-item">
                 <h3>Tekur reiknivélin mið af lífeyrissjóði og séreign?</h3>
                 <p>
-                  Já. Reiknivélin sýnir áhrif 4% lífeyrissjóðsiðgjalds og valkvæðrar séreignar á
+                  Já. Reiknivélin sýnir áhrif lífeyrissjóðsiðgjalds og valkvæðrar séreignar á
                   bæði skattstofn og útborguð laun.
                 </p>
               </div>
@@ -175,7 +174,7 @@
                 <h3>Er þetta opinber launareiknivél?</h3>
                 <p>
                   Nei alls ekki, þetta er sjálfstæður launareiknir til viðmiðunar sem byggir á opinberum
-                  heimildum frá Skattinum fyrir árið 2026. 
+                  heimildum frá Skattinum fyrir skattárið sem tilgreint er á síðunni. 
                   Í guðanna bænum ekki vaða í mannauðssviðið með upplýsingar frá þessari reiknivél.
                 </p>
               </div>
@@ -193,9 +192,9 @@
         <summary class="source-panel__summary">Forsendur og heimildir</summary>
         <div class="source-panel__body">
           <p>
-            Útreikningur miðast við staðgreiðslureglur 2026. Persónuafsláttur
+            Útreikningur miðast við staðgreiðslureglur {{TAX_YEAR}}. Persónuafsláttur
             er dreginn frá útreiknaðri staðgreiðslu (ekki frá skattstofni).
-            Lífeyrissjóðsgjald (4%) dregur úr skattstofni. Séreign er
+            Lífeyrissjóðsgjald ({{TAX_EMPLOYEE_PENSION}}) dregur úr skattstofni. Séreign er
             frádráttarbær á sama hátt.
           </p>
           <p>
@@ -206,14 +205,11 @@
           </p>
           <p>
             Athugið: Þessi útreikningur er einungis til viðmiðunar. Nákvæmar tölur
-            geta verið mismunandi eftir aðstæðum hverju sinni.
+            geta verið mismunandi eftir aðstæðum hverju sinni. Kostnaður launagreiðanda í reiknivélinni er undirsamtala launa og lífeyrisframlaga; tryggingagjald ({{TAX_SOCIAL_SECURITY}}) og önnur launatengd gjöld eru ekki meðtalin.
+            Skattaprófíll staðfestur {{TAX_VERIFIED_AT}}; gildir til {{TAX_UNTIL}} (ekki meðtalið).
           </p>
           <ul class="source-list">
-            <li><a href="https://www.sa.is/vinnumarkadsvefur/reiknivelar/launasedillinn/" target="_blank" rel="noreferrer">Launaseðillinn — SA</a></li>
-            <li><a href="https://www.sa.is/vinnumarkadsvefur/starfsmannamal/orlof/innvinnsla-og-greidsla-orlofs" target="_blank" rel="noreferrer">Innvinnsla og greiðsla orlofs — SA</a></li>
-            <li><a href="https://www.skatturinn.is/einstaklingar/stadgreidsla/stadgreidsla/2026" target="_blank" rel="noreferrer">Staðgreiðsla 2026 — Skatturinn</a></li>
-            <li><a href="https://www.skatturinn.is/einstaklingar/helstutolur/2026/" target="_blank" rel="noreferrer">Helstu tölur og prósentur 2026 — Skatturinn</a></li>
-            <li><a href="https://www.skatturinn.is/einstaklingar/tekjur-og-fradraettir/idgjald-i-lifeyrissjodi/" target="_blank" rel="noreferrer">Iðgjald í lífeyrissjóði — Skatturinn</a></li>
+            {{TAX_SOURCE_LINKS}}
           </ul>
         </div>
       </details>

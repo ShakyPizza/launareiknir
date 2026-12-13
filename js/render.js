@@ -6,6 +6,7 @@
  */
 
 import { formatISK, formatPct } from './calculator.js';
+import { CURRENT_TAX_PROFILE } from './tax-tables.js';
 
 /**
  * @typedef {Object} CurvePoint
@@ -163,7 +164,7 @@ export function renderBreakdown(root, result) {
   html += groupOpen('deductions', 'Frádráttur');
 
   if (result.pensionFundAmount > 0) {
-    html += row('Lífeyrissjóður (4%)', -result.pensionFundAmount);
+    html += row('Lífeyrissjóður (' + formatPct(CURRENT_TAX_PROFILE.pensionRates.employee, 0) + ')', -result.pensionFundAmount);
   }
   if (result.additionalPensionAmount > 0) {
     html += row('Séreign', -result.additionalPensionAmount);
@@ -248,9 +249,9 @@ export function renderEmployerBreakdown(root, result) {
   if (result.vacationPayAmount > 0) {
     html += row('Orlof greitt út með launum', result.vacationPayAmount);
   }
-  html += row('Mótframlag í lífeyrissjóð (11,5%)', result.employerPensionAmount);
+  html += row('Mótframlag í lífeyrissjóð (' + formatPct(CURRENT_TAX_PROFILE.pensionRates.employer, 1) + ')', result.employerPensionAmount);
   if (result.employerSereignMatch > 0) {
-    html += row('Séreign — viðbót launagreiðanda (2%)', result.employerSereignMatch);
+    html += row('Séreign — viðbót launagreiðanda (' + formatPct(CURRENT_TAX_PROFILE.pensionRates.employerSereignMatch, 0) + ')', result.employerSereignMatch);
   }
   html += groupClose;
 

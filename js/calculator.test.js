@@ -1,6 +1,6 @@
 import { calculate } from './calculator.js';
 import {
-  CURRENT_TAX_PROFILE,
+  TAX_PROFILE_2026,
   PROPOSAL_TAX_PROFILE,
 } from './tax-tables.js';
 
@@ -13,7 +13,7 @@ describe('live calculator tax profiles', () => {
       usePensionFund: true,
       additionalPensionPct: 2,
       unionFeePct: 0,
-    }, CURRENT_TAX_PROFILE);
+    }, TAX_PROFILE_2026);
 
     expect(result.taxableBase).toBe(799_000);
     expect(result.taxBeforeAllowance).toBe(271_162);
@@ -67,7 +67,7 @@ describe('live calculator tax profiles', () => {
       vacationPercent: 10.64,
       additionalPensionPct: 2,
       unionFeePct: 0,
-    }, CURRENT_TAX_PROFILE);
+    }, TAX_PROFILE_2026);
 
     expect(result.vacationPayAmount).toBe(0);
     expect(result.salaryWithVacation).toBe(850_000);
@@ -87,7 +87,7 @@ describe('live calculator tax profiles', () => {
       vacationPercent: 10.64,
       additionalPensionPct: 2,
       unionFeePct: 0,
-    }, CURRENT_TAX_PROFILE);
+    }, TAX_PROFILE_2026);
 
     expect(result.vacationPayAmount).toBe(90_440);
     expect(result.salaryWithVacation).toBe(940_440);
@@ -110,7 +110,7 @@ describe('live calculator tax profiles', () => {
       vacationPercent: 10.64,
       additionalPensionPct: 2,
       unionFeePct: 1,
-    }, CURRENT_TAX_PROFILE);
+    }, TAX_PROFILE_2026);
 
     expect(result.totalCompensationAmount).toBe(
       result.netSalary +

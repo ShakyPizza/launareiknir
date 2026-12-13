@@ -5,7 +5,8 @@
  * @module app
  */
 
-import { calculate, clampSalary, parseSalaryInput, clampVacationPercent, buildCurveData } from './calculator.js';
+import { guardCalculator } from './tax-profile-guard.js';
+import { calculate, clampSalary, parseSalaryInput, clampVacationPercent, buildCurveData, formatPct } from './calculator.js';
 import {
   CURRENT_TAX_PROFILE,
   DEFAULT_VACATION_PERCENT,
@@ -39,7 +40,7 @@ const DEFAULT_STATE = Object.freeze({
   usePensionFund:       true,
   payVacationWithSalary: false,
   vacationPercent:      DEFAULT_VACATION_PERCENT,
-  additionalPensionPct: 2,
+  additionalPensionPct: CURRENT_TAX_PROFILE.additionalPensionOptions[1] ?? 0,
   unionFeePct:          0,
 });
 
@@ -234,7 +235,7 @@ function renderCalculatorMarkup(root, { prefix, graphHint, showInputs = true, sh
                   data-role="toggle-pension"
                 >
                 <span class="toggle__track" aria-hidden="true"></span>
-                <span class="toggle__text">Lífeyrissjóður (4%)</span>
+                <span class="toggle__text">Lífeyrissjóður (${formatPct(CURRENT_TAX_PROFILE.pensionRates.employee, 0)})</span>
               </label>
               <label class="toggle" for="${vacationPayId}">
                 <input
@@ -275,11 +276,9 @@ function renderCalculatorMarkup(root, { prefix, graphHint, showInputs = true, sh
               <span class="field__badge" data-role="additional-pension-badge">${DEFAULT_STATE.additionalPensionPct}%</span>
             </div>
             <div class="step-slider" role="group" aria-labelledby="${additionalPensionLabelId}" data-role="step-slider">
-              <button class="step-slider__btn" data-value="0" type="button" aria-pressed="false">0%</button>
-              <button class="step-slider__btn" data-value="2" type="button" aria-pressed="true">2%</button>
-              <button class="step-slider__btn" data-value="4" type="button" aria-pressed="false">4%</button>
+              ${CURRENT_TAX_PROFILE.additionalPensionOptions.map(value => `<button class="step-slider__btn" data-value="${value}" type="button" aria-pressed="${value === DEFAULT_STATE.additionalPensionPct}">${value}%</button>`).join("\n")}
             </div>
-            <p class="field__hint">Frádráttarbær séreign (0, 2, 4% af brúttólaunum)</p>
+            <p class="field__hint">Frádráttarbær séreign (${CURRENT_TAX_PROFILE.additionalPensionOptions.join(', ')}% af brúttólaunum)</p>
           </div>
 
           <div class="field field--union-fee">
@@ -546,6 +545,7 @@ function createCalculatorController(root, options) {
   }
 
   function render() {
+    if (!guardCalculator(root)) return;
     const result = calculate(state, options.taxProfile);
     const curve = buildCurveData(state, options.taxProfile);
     const graphMax = state.grossMonthly > 5_000_000 ? 10_000_000 : 5_000_000;
@@ -699,7 +699,7 @@ function createCalculatorController(root, options) {
  */
 export function initPage(doc = document) {
   const currentRoot = /** @type {HTMLElement|null} */ (doc.getElementById('current-calculator-root'));
-  if (!currentRoot) return null;
+  if (!currentRoot || !guardCalculator(currentRoot)) return null;
 
   /** @type {ReturnType<typeof createCalculatorController>|null} */
   let currentController = null;
@@ -719,4 +719,13 @@ export function initPage(doc = document) {
   };
 }
 
-initPage();
+const page = initPage();
+// Also invalidate an open, idle browser tab after midnight in Iceland.
+if (page) {
+  const root = document.getElementById('current-calculator-root');
+  if (root) {
+    const interval = window.setInterval(() => {
+      if (!guardCalculator(root)) window.clearInterval(interval);
+    }, 60_000);
+  }
+}
