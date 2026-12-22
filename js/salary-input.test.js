@@ -1,5 +1,5 @@
 import { initPage } from './app.js';
-import { MAX_GROSS_SALARY } from './tax-tables.js';
+import { CURRENT_TAX_PROFILE, MAX_GROSS_SALARY } from './tax-tables.js';
 
 function setup() {
   localStorage.clear();
@@ -15,6 +15,13 @@ function setup() {
 }
 
 describe('salary input', () => {
+  // Exercise the input while the profile is valid, even on builds after expiry.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(CURRENT_TAX_PROFILE.effectiveFrom + 'T12:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
   it('accepts pasted Icelandic decimal amounts without multiplying the salary', () => {
     const { currentController, enter } = setup();
     enter('850.000,00');

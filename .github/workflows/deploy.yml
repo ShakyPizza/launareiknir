@@ -15,6 +15,9 @@ jobs:
   verify:
     name: Verify
     runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.verified.outputs.revision }}
+      script_hash: ${{ steps.verified.outputs.script_hash }}
     steps:
       - name: Check out pushed commit
         uses: actions/checkout@v4
@@ -37,6 +40,19 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Test deploy and rollback
+        run: bash tests/deploy.sh
+
+      - name: Exercise real Compose replacement and rollback
+        run: bash tests/compose.sh
+
+      - name: Identify verified code
+        id: verified
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "revision=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "script_hash=$(sha256sum deploy.sh | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
   deploy:
     name: Deploy main
     needs: verify
@@ -46,5 +62,11 @@ jobs:
       group: production-deploy
       cancel-in-progress: false
     steps:
-      - name: Run deploy script
-        run: sudo -n /opt/launareiknir/deploy.sh
+      - name: Deploy verified revision
+        env:
+          REVISION: ${{ needs.verify.outputs.revision }}
+          SCRIPT_HASH: ${{ needs.verify.outputs.script_hash }}
+        run: |
+          test "$REVISION" = "$GITHUB_SHA"
+          printf '%s  /opt/launareiknir/deploy.sh\n' "$SCRIPT_HASH" | sha256sum --check -
+          printf '%s\n' "$REVISION" | sudo -n /opt/launareiknir/deploy.sh
