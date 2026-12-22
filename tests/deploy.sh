@@ -45,7 +45,7 @@ case "$*" in
   'exec container wget '*)
     [[ $scenario != bad_previous ]]
     echo '<div id="current-calculator-root">' ;;
-  'build --label org.opencontainers.image.revision='*)
+  'build --pull --label org.opencontainers.image.revision='*)
     if [[ $scenario == main_advanced ]]; then git -C origin commit --allow-empty -qm next; fi
     git get-tar-commit-id > built
     cat >/dev/null

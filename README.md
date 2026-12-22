@@ -64,20 +64,31 @@ verified push to `main` runs the serialized self-hosted deploy job.
   The runner needs read access to the script and permission to run that exact
   command without a password. Check `sudo -n -l` as the runner. No Docker group,
   general shell, extra command arguments or sudo environment preservation needed.
-- Requires Bash, Git, flock, cmp, sha256sum, Docker and Compose v2. Verify the
-  external project in `/opt/traefik` uses one running `launareiknir` service,
-  local image `traefik-launareiknir:latest`, the repository Dockerfile without
-  custom build inputs, no web root bind mount and no healthcheck override.
-  The project and image names match the 2026-12-13 deployment log. Review
-  existing Traefik header middleware for conflicts before enabling these headers.
+- Requires Bash, Git, flock, cmp, sha256sum, Docker with Buildx and Compose v2.
+
+### Production host (verified 2026-12-22)
+
+The self-hosted runner named `traefikvm` runs as `ghrunner` on
+`web-launareiknir` (Proxmox CT 124 on `optiplex202`). From the Proxmox host,
+prefix individual guest commands with `pct exec 124 --`. Run the recovery
+sequence below inside the guest.
+
+Compose project `traefik` uses `/opt/traefik/docker-compose.yml`. Its only
+service is `launareiknir`, built from `/opt/launareiknir/Dockerfile` with the
+default image name `traefik-launareiknir:latest`. It publishes
+`192.168.11.220:8080` to container port 80 with no web root mount, Docker
+health override or Traefik labels. The public endpoint uses Cloudflare.
+The project name alone does not establish which proxy forwards to the origin.
 
 ### Replacement and health
 
 The script locks the checkout and rejects a dirty tree, non-main branch,
 non-fast-forward history, or a SHA different from the fetched main tip. It
-builds a new local image from `git archive` of the verified commit. This pins
-the source revision, not the base image digests. The Docker build runs the
-checks again. Compose retains the existing proxy labels and networks and
+uses `docker build --pull` to refresh base images when building from `git archive` of the verified commit. This pins
+the source revision. Base image tags can change between CI and production.
+If fetching a base fails, the running service stays in place. Activation and
+rollback use local image IDs with `--no-build --pull never`. The build runs the
+checks again. Compose retains the existing port mapping and network and
 recreates only this service, with no pulls, rebuilds or dependency changes.
 A short interruption is possible during replacement.
 
@@ -89,12 +100,13 @@ previous image without a health check it verifies the same page via docker exec.
 Absent, multiple or unhealthy predecessors require administrator intervention.
 
 Nginx supplies CSP including frame-ancestors, X-Frame-Options, nosniff and
-Referrer-Policy. HSTS applies for one day when Traefik forwards HTTPS. Verify
+Referrer-Policy. HSTS applies for one day with `X-Forwarded-Proto: https`. Verify
 the external route separately after rollout. A container check cannot detect
 DNS, TLS or routing problems.
 
 ```bash
 docker compose --project-directory /opt/traefik ps launareiknir
+curl -fsSI -H "X-Forwarded-Proto: https" http://192.168.11.220:8080/
 curl -fsSI https://launareiknir.benediktorri.is/
 ```
 

@@ -76,7 +76,7 @@ check_service "$previous" previous || die 'No healthy rollback target'
 
 # Use only tracked bytes from the verified commit, even if main moves mid-build.
 git merge --quiet --ff-only "$target"
-git archive "$target" | docker build --label "org.opencontainers.image.revision=$target" -t "$image:candidate" -
+git archive "$target" | docker build --pull --label "org.opencontainers.image.revision=$target" -t "$image:candidate" -
 candidate=$(docker image inspect -f '{{.Id}}' "$image:candidate")
 echo "Candidate: revision=$target image=$candidate"
 if [[ $candidate == "$previous" ]]; then
