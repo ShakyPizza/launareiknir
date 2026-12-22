@@ -43,12 +43,79 @@ npm run build
 
 ## Deployment
 
-Pull requests targeting `main` and pushes to `main` run the test, typecheck, and
-production build checks. Pushes to `main` then run the serialized self-hosted
-deployment by invoking `sudo -n /opt/launareiknir/deploy.sh` with no arguments,
-using the runner's existing sudo rule. The script fast-forwards the server's
-`main` checkout to the fetched remote `main`, refuses local changes or divergent
-history, and rebuilds and restarts the service through `/opt/traefik`.
+The site is served at `/`. Both local and container builds use `npm run build`.
+PRs and pushes to `main` run tests, typecheck, build, `bash tests/deploy.sh`
+(local Git, simulated Docker) and `bash tests/compose.sh` (disposable Compose
+project on the hosted runner, including an unhealthy replacement). Only a
+verified push to `main` runs the serialized self-hosted deploy job.
 
-The verification gate applies to the triggering commit. Deployment fetches the
-latest `main`, which may have advanced since that verification run.
+### First rollout and changes to deploy.sh
+
+- The job checks the installed script's SHA-256 **before** invoking the existing
+  no-argument command `sudo -n /opt/launareiknir/deploy.sh`. It passes the
+  verified commit on stdin. An old script would ignore stdin and deploy the
+  latest main. A checksum mismatch must stop the job.
+- After review and authorization, an administrator must fast-forward the clean
+  server checkout to the **exact approved merge SHA** whenever the script
+  changes. If the first deploy job stops at the checksum gate, rerun that job
+  after installation, provided the approved SHA is still the tip of main.
+  Updating the checkout alone does not replace the running container.
+- Keep the checkout, Git configuration and Compose files admin-controlled.
+  The runner needs read access to the script and permission to run that exact
+  command without a password. Check `sudo -n -l` as the runner. No Docker group,
+  general shell, extra command arguments or sudo environment preservation needed.
+- Requires Bash, Git, flock, cmp, sha256sum, Docker and Compose v2. Verify the
+  external project in `/opt/traefik` uses one running `launareiknir` service,
+  local image `traefik-launareiknir:latest`, the repository Dockerfile without
+  custom build inputs, no web root bind mount and no healthcheck override.
+  The project and image names match the 2026-12-13 deployment log. Review
+  existing Traefik header middleware for conflicts before enabling these headers.
+
+### Replacement and health
+
+The script locks the checkout and rejects a dirty tree, non-main branch,
+non-fast-forward history, or a SHA different from the fetched main tip. It
+builds a new local image from `git archive` of the verified commit. This pins
+the source revision, not the base image digests. The Docker build runs the
+checks again. Compose retains the existing proxy labels and networks and
+recreates only this service, with no pulls, rebuilds or dependency changes.
+A short interruption is possible during replacement.
+
+The log records the old checkout, running image ID and revision (unknown for
+unlabelled images), candidate and successful release. Docker checks the actual
+calculator markup at `http://127.0.0.1/` inside the container. The script
+requires the expected image ID and healthy status within 30 polls. For a
+previous image without a health check it verifies the same page via docker exec.
+Absent, multiple or unhealthy predecessors require administrator intervention.
+
+Nginx supplies CSP including frame-ancestors, X-Frame-Options, nosniff and
+Referrer-Policy. HSTS applies for one day when Traefik forwards HTTPS. Verify
+the external route separately after rollout. A container check cannot detect
+DNS, TLS or routing problems.
+
+```bash
+docker compose --project-directory /opt/traefik ps launareiknir
+curl -fsSI https://launareiknir.benediktorri.is/
+```
+
+### Recovery
+
+The script tags the running image as `traefik-launareiknir:rollback` before
+switching. A failed switch, failed check or trapped interruption restores that
+image by ID and verifies it. The job still fails. A failed recovery reports
+`ROLLBACK FAILED`. The checkout stays at the attempted revision, so do not
+rebuild to recover. Retain the rollback tag until the next replacement.
+
+For a host crash or manual recovery, stop concurrent deployments, confirm the
+tag matches the previous image ID in the log, and use an administrator shell.
+These commands are outside the runner's sudo rule.
+
+```bash
+cd /opt/traefik
+docker image inspect -f '{{.Id}}' traefik-launareiknir:rollback
+# Continue only after matching the ID against the release log.
+docker image tag traefik-launareiknir:rollback traefik-launareiknir:latest
+docker compose up -d --no-deps --no-build --pull never --force-recreate launareiknir
+docker compose ps launareiknir
+docker compose exec -T launareiknir wget -q -O - http://127.0.0.1/ | grep -F 'id="current-calculator-root"'
+```

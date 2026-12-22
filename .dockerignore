@@ -1,0 +1,16 @@
+# Only the production build inputs. Excludes .git, node_modules, dist,
+# local env files, editor state and deployment tooling.
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!tsconfig.json
+!js/
+!js/**
+!css/
+!css/**
+!public/
+!public/**
+!nginx-headers.conf
