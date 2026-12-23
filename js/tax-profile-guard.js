@@ -1,4 +1,4 @@
-import { CURRENT_TAX_PROFILE } from './tax-tables.js';
+import { CURRENT_TAX_PROFILE, taxProfileForDate } from './tax-tables.js';
 
 /** @param {typeof CURRENT_TAX_PROFILE} profile */
 export function validateTaxProfile(profile) {
@@ -52,7 +52,9 @@ export function taxProfileProblem(profile = CURRENT_TAX_PROFILE, now = new Date(
 
 /** @param {HTMLElement} root @param {Date} [now] */
 export function guardCalculator(root, now = new Date()) {
-  const message = taxProfileProblem(CURRENT_TAX_PROFILE, now);
+  const profile = taxProfileForDate(now);
+  const message = profile ? taxProfileProblem(profile, now)
+    : 'Skattatölur ársins hafa ekki verið staðfestar. Útreikningar eru óvirkir.';
   if (!message) return true;
   const warning = root.ownerDocument.createElement('p');
   warning.className = 'dev-banner';

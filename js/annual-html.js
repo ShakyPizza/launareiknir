@@ -1,14 +1,19 @@
-import { CURRENT_TAX_PROFILE } from './tax-tables.js';
 import { validateTaxProfile } from './tax-profile-guard.js';
 
 const integer = new Intl.NumberFormat('is-IS', { maximumFractionDigits: 0 });
 /** @param {number} rate */
 const percent = rate => new Intl.NumberFormat('is-IS', { maximumFractionDigits: 2 }).format(rate * 100) + '%';
-/** @param {string} text */
-const escapeHtml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-
-/** @param {string} html @param {typeof CURRENT_TAX_PROFILE} [profile] */
-export function renderAnnualHtml(html, profile = CURRENT_TAX_PROFILE) {
+/**
+ * @param {Document} doc
+ * @param {typeof import('./tax-tables.js').CURRENT_TAX_PROFILE | undefined} profile
+ */
+export function renderAnnualHtml(doc, profile) {
+  for (const node of doc.querySelectorAll('[data-annual]')) node.toggleAttribute('hidden', !profile);
+  const fields = doc.querySelectorAll('[data-tax]');
+  if (!profile) {
+    for (const node of fields) node.replaceChildren();
+    return;
+  }
   validateTaxProfile(profile);
   const brackets = profile.brackets.map(b => percent(b.rate) + ' af skattstofni ' +
     (b.upperBound === null ? 'yfir ' + integer.format(b.lowerBound - 1) : integer.format(b.lowerBound) + '–' + integer.format(b.upperBound)) + ' kr.').join('; ');
@@ -22,10 +27,23 @@ export function renderAnnualHtml(html, profile = CURRENT_TAX_PROFILE) {
     SOCIAL_SECURITY: percent(profile.employerSocialSecurityRate),
     VERIFIED_AT: profile.verifiedAt,
     UNTIL: profile.effectiveUntil,
-    SOURCE_LINKS: profile.sourceUrls.map(s => '<li><a href="' + escapeHtml(s.url) + '" target="_blank" rel="noreferrer">' + escapeHtml(s.label) + '</a></li>').join('\n            '),
   };
-  return html.replace(/\{\{TAX_([A-Z_]+)\}\}/g, (_, key) => {
-    if (!(key in values)) throw new Error('Unknown tax placeholder: ' + key);
-    return values[key];
-  });
+  for (const node of fields) {
+    const key = node.getAttribute('data-tax');
+    if (key === 'SOURCE_LINKS') {
+      node.replaceChildren(...profile.sourceUrls.map(source => {
+        const item = doc.createElement('li');
+        const link = doc.createElement('a');
+        link.href = source.url;
+        link.textContent = source.label;
+        link.target = '_blank';
+        link.rel = 'noreferrer';
+        item.append(link);
+        return item;
+      }));
+      continue;
+    }
+    if (!key || !Object.hasOwn(values, key)) throw new Error('Unknown tax field: ' + key);
+    node.textContent = values[key];
+  }
 }

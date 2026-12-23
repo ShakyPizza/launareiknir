@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { calculate } from './calculator.js';
-import { TAX_PROFILE_2026, CURRENT_TAX_PROFILE, TAX_PROFILE_2027_PENDING, PROPOSAL_TAX_PROFILE } from './tax-tables.js';
+import { TAX_PROFILE_2026, CURRENT_TAX_PROFILE, TAX_PROFILE_2027, PROPOSAL_TAX_PROFILE } from './tax-tables.js';
 import { taxProfileProblem, validateTaxProfile, guardCalculator } from './tax-profile-guard.js';
 import { renderAnnualHtml } from './annual-html.js';
 
@@ -33,6 +33,45 @@ describe('2026 official tax boundaries', () => {
   });
 });
 
+describe('2027 official tax boundaries', () => {
+  it.each([
+    [523933, [523933, 0, 0]],
+    [523934, [523933, 1, 0]],
+    [1470913, [523933, 946980, 0]],
+    [1470914, [523933, 946980, 1]],
+  ])('allocates every króna correctly at %i', (grossMonthly, slices) => {
+    const result = calculate({ ...options, grossMonthly }, TAX_PROFILE_2027);
+    expect(result.bracketBreakdown.map(b => b.taxableAmount)).toEqual(slices);
+    expect(result.bracketBreakdown.map(b => b.rate)).toEqual([0.3149, 0.3799, 0.4629]);
+  });
+
+  it('applies the monthly allowance to the default salary', () => {
+    expect(calculate({
+      grossMonthly: 850_000, usePersonalAllowance: true, usePensionFund: true,
+      additionalPensionPct: 2, useSpouseAllowance: false, unionFeePct: 0,
+    }, TAX_PROFILE_2027)).toMatchObject({
+      taxableBase: 799_000, taxBeforeAllowance: 269_484, personalAllowanceUsed: 76_248,
+      taxAfterAllowance: 193_236, netSalary: 605_764,
+    });
+  });
+
+  it('is valid only during 2027 UTC', () => {
+    expect(taxProfileProblem(TAX_PROFILE_2027, new Date('2026-12-31T23:59:59Z'))).not.toBeNull();
+    expect(taxProfileProblem(TAX_PROFILE_2027, new Date('2027-01-01T00:00:00Z'))).toBeNull();
+    expect(taxProfileProblem(TAX_PROFILE_2027, new Date('2028-01-01T00:00:00Z'))).not.toBeNull();
+  });
+
+  it('renders the published figures and sources for 2027', () => {
+    const doc = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
+    renderAnnualHtml(doc, TAX_PROFILE_2027);
+    const html = doc.body.innerHTML;
+    for (const figure of ['523.933', '523.934', '1.470.913', '76.248', '6,35%']) {
+      expect(html).toContain(figure);
+    }
+    for (const source of TAX_PROFILE_2027.sourceUrls) expect(html).toContain(source.url);
+  });
+});
+
 describe('annual rollover safeguards', () => {
   it('allows 2026 until but not including January 1 UTC', () => {
     expect(taxProfileProblem(TAX_PROFILE_2026, new Date('2026-12-31T23:59:59.999Z'))).toBeNull();
@@ -40,7 +79,7 @@ describe('annual rollover safeguards', () => {
     expect(taxProfileProblem(TAX_PROFILE_2026, new Date('2025-12-31T23:59:59Z'))).not.toBeNull();
   });
   it('rejects pending, proposal and invalid profiles', () => {
-    expect(() => validateTaxProfile(TAX_PROFILE_2027_PENDING)).toThrow();
+    expect(() => validateTaxProfile({ ...TAX_PROFILE_2027, status: 'pending' })).toThrow();
     expect(() => validateTaxProfile(PROPOSAL_TAX_PROFILE)).toThrow();
     expect(() => validateTaxProfile({...TAX_PROFILE_2026, brackets: [{...TAX_PROFILE_2026.brackets[0], lowerBound: 1}]})).toThrow();
     expect(() => validateTaxProfile(CURRENT_TAX_PROFILE)).not.toThrow();
@@ -48,17 +87,18 @@ describe('annual rollover safeguards', () => {
   it('replaces existing calculator results with an alert after expiry', () => {
     const root = document.createElement('div');
     root.innerHTML = '<input><p>Old result</p>';
-    expect(guardCalculator(root, new Date(CURRENT_TAX_PROFILE.effectiveUntil + 'T00:00:00Z'))).toBe(false);
+    expect(guardCalculator(root, new Date(TAX_PROFILE_2027.effectiveUntil + 'T00:00:00Z'))).toBe(false);
     expect(root.querySelector('input')).toBeNull();
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('óvirkir');
   });
-  it('generates headings, SEO and visible figures from the active profile', () => {
+  it('keeps metadata year-neutral and renders the active figures', () => {
     const template = readFileSync('index.html', 'utf8');
     expect(template).not.toMatch(/\b20\d{2}\b|498\.122|1\.398\.450|72\.492/);
-    const html = renderAnnualHtml(template);
-    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const doc = new DOMParser().parseFromString(template, 'text/html');
+    renderAnnualHtml(doc, CURRENT_TAX_PROFILE);
+    const html = doc.body.innerHTML;
     expect(html).not.toContain('{{TAX_');
-    for (const selector of ['title','meta[name="description"]','meta[name="keywords"]','meta[property="og:title"]','meta[property="og:description"]','meta[name="twitter:title"]','meta[name="twitter:description"]','.site-header__subtitle','.site-header__badge','#seo-intro-title']) {
+    for (const selector of ['.site-header__subtitle','.site-header__badge','#seo-intro-title']) {
       const node = doc.querySelector(selector);
       expect(node?.getAttribute('content') ?? node?.textContent).toContain(String(CURRENT_TAX_PROFILE.year));
     }

@@ -5,10 +5,12 @@
  * @module app
  */
 
+import { renderAnnualHtml } from './annual-html.js';
 import { guardCalculator } from './tax-profile-guard.js';
 import { calculate, clampSalary, parseSalaryInput, clampVacationPercent, buildCurveData, formatPct } from './calculator.js';
 import {
   CURRENT_TAX_PROFILE,
+  taxProfileForDate,
   DEFAULT_VACATION_PERCENT,
   MAX_GROSS_SALARY,
 } from './tax-tables.js';
@@ -545,7 +547,16 @@ function createCalculatorController(root, options) {
   }
 
   function render() {
-    if (!guardCalculator(root)) return;
+    const now = new Date();
+    const profile = taxProfileForDate(now);
+    if (!guardCalculator(root, now) || !profile) {
+      renderAnnualHtml(root.ownerDocument, undefined);
+      return;
+    }
+    if (profile !== options.taxProfile) {
+      options.taxProfile = profile;
+      renderAnnualHtml(root.ownerDocument, profile);
+    }
     const result = calculate(state, options.taxProfile);
     const curve = buildCurveData(state, options.taxProfile);
     const graphMax = state.grossMonthly > 5_000_000 ? 10_000_000 : 5_000_000;
@@ -687,7 +698,7 @@ function createCalculatorController(root, options) {
     root,
     state,
     render,
-    taxProfile: options.taxProfile,
+    get taxProfile() { return options.taxProfile; },
   };
 }
 
@@ -699,7 +710,10 @@ function createCalculatorController(root, options) {
  */
 export function initPage(doc = document) {
   const currentRoot = /** @type {HTMLElement|null} */ (doc.getElementById('current-calculator-root'));
-  if (!currentRoot || !guardCalculator(currentRoot)) return null;
+  const now = new Date();
+  const profile = taxProfileForDate(now);
+  if (!currentRoot || !guardCalculator(currentRoot, now) || !profile) return null;
+  renderAnnualHtml(doc, profile);
 
   /** @type {ReturnType<typeof createCalculatorController>|null} */
   let currentController = null;
@@ -710,7 +724,7 @@ export function initPage(doc = document) {
   currentController = createCalculatorController(currentRoot, {
     prefix: 'current',
     state: sharedState,
-    taxProfile: CURRENT_TAX_PROFILE,
+    taxProfile: profile,
     graphHint: 'X-ás: brúttólaun (kr.) · Y-ás: hlutfall af brúttólaunum',
   });
 
@@ -719,13 +733,29 @@ export function initPage(doc = document) {
   };
 }
 
-const page = initPage();
-// Also invalidate an open, idle browser tab after midnight in Iceland.
-if (page) {
-  const root = document.getElementById('current-calculator-root');
-  if (root) {
-    const interval = window.setInterval(() => {
-      if (!guardCalculator(root)) window.clearInterval(interval);
-    }, 60_000);
+// Recheck sleeping tabs on resume. Cap the delay to handle clock adjustments
+// and avoid the browser's signed 32-bit timeout limit.
+/** @param {ReturnType<typeof createCalculatorController>} controller */
+export function watchTaxYear(controller) {
+  let timer = 0;
+  function check() {
+    window.clearTimeout(timer);
+    const now = new Date();
+    const profile = taxProfileForDate(now);
+    if (profile !== controller.taxProfile) controller.render();
+    if (!profile) return;
+    const remaining = Date.parse(profile.effectiveUntil) - now.getTime();
+    timer = window.setTimeout(check, Math.min(60_000, remaining));
   }
+  window.addEventListener('pageshow', check);
+  document.addEventListener('visibilitychange', check);
+  check();
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener('pageshow', check);
+    document.removeEventListener('visibilitychange', check);
+  };
 }
+
+const page = initPage();
+if (page) watchTaxYear(page.currentController);

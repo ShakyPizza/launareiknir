@@ -1,4 +1,5 @@
-import { initPage } from './app.js';
+import { readFileSync } from 'node:fs';
+import { initPage, watchTaxYear } from './app.js';
 import { CURRENT_TAX_PROFILE } from './tax-tables.js';
 
 function setupDom() {
@@ -44,9 +45,56 @@ describe('live calculator app', () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it('loads the 2027 calculator on January 1 UTC', () => {
+    setupDom();
+    vi.setSystemTime(new Date('2027-01-01T00:00:00Z'));
+    const { currentController } = initPage();
+    expect(currentController.taxProfile.year).toBe(2027);
+    expect(document.querySelector('[data-role="net-salary-value"]').textContent).toBe('605.764 kr.');
+  });
+
+  it.each(['midnight', 'resume'])('updates an open calculator at %s without resetting salary', mode => {
+    vi.useRealTimers();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-31T23:59:59.500Z'));
+    const template = readFileSync('index.html', 'utf8');
+    document.body.innerHTML = new DOMParser().parseFromString(template, 'text/html').body.innerHTML;
+    const { currentController } = initPage();
+    const stop = watchTaxYear(currentController);
+    try {
+      const salary = document.querySelector('[data-role="salary-range"]');
+      salary.value = '900000';
+      salary.dispatchEvent(new Event('input'));
+      const net = document.querySelector('[data-role="net-salary-value"]');
+      const oldNet = net.textContent;
+      expect(document.body.textContent).toContain('72.492');
+      if (mode === 'midnight') {
+        vi.advanceTimersByTime(499);
+        expect(currentController.taxProfile.year).toBe(2026);
+        vi.advanceTimersByTime(1);
+      } else {
+        vi.setSystemTime(new Date('2027-01-02T12:00:00Z'));
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+      expect(currentController.taxProfile.year).toBe(2027);
+      expect(currentController.state.grossMonthly).toBe(900000);
+      expect(net.textContent).not.toBe(oldNet);
+      expect(document.querySelector('.site-header__badge').textContent).toContain('2027');
+      expect(document.body.textContent).toContain('76.248');
+      expect(document.body.textContent).not.toContain('72.492');
+      expect(document.querySelector('.source-list a').href).toContain('2027');
+      vi.setSystemTime(new Date('2028-01-01T00:00:00Z'));
+      window.dispatchEvent(new Event('pageshow'));
+      expect(document.querySelector('[role="alert"]')).toBeTruthy();
+      expect(document.body.textContent).not.toContain('76.248');
+    } finally {
+      stop();
+    }
+  });
+
   it('blocks an expired profile and displays an accessible warning', () => {
     setupDom();
-    vi.setSystemTime(new Date(CURRENT_TAX_PROFILE.effectiveUntil + 'T00:00:00Z'));
+    vi.setSystemTime(new Date('2028-01-01T00:00:00Z'));
     expect(initPage(document)).toBeNull();
     expect(document.querySelector('#current-calculator-root [role="alert"]')?.textContent).toContain('Útreikningar eru óvirkir');
     expect(document.querySelector('[data-role="salary-range"]')).toBeNull();

@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Launareiknir fyrir nettólaun á Íslandi — {{TAX_YEAR}}</title>
-  <meta name="description" content="Launareiknir fyrir Ísland {{TAX_YEAR}}. Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð miðað við staðgreiðslureglur á Íslandi.">
-  <meta name="keywords" content="launareiknir, nettólaun, brúttólaun, skatt, Ísland, {{TAX_YEAR}}, staðgreiðsla, persónuafslátt, lífeyrissjóður, launareikni">
+  <title>Launareiknir fyrir nettólaun á Íslandi</title>
+  <meta name="description" content="Launareiknir fyrir Ísland. Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð miðað við staðgreiðslureglur á Íslandi.">
+  <meta name="keywords" content="launareiknir, nettólaun, brúttólaun, skatt, Ísland, staðgreiðsla, persónuafslátt, lífeyrissjóður, launareikni">
   <link rel="canonical" href="https://www.launareiknir.benediktorri.is/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <meta name="robots" content="index,follow">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="is_IS">
   <meta property="og:site_name" content="Launareiknir">
-  <meta property="og:title" content="Launareiknir {{TAX_YEAR}} á Íslandi — Reiknaðu nettólaun, brúttólaun og skatt">
-  <meta property="og:description" content="Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð á Íslandi með launareikni fyrir {{TAX_YEAR}}.">
+  <meta property="og:title" content="Launareiknir á Íslandi — Reiknaðu nettólaun, brúttólaun og skatt">
+  <meta property="og:description" content="Reiknaðu nettólaun, brúttólaun, tekjuskatt, persónuafslátt og lífeyrissjóð á Íslandi með launareikni.">
   <meta property="og:url" content="https://www.launareiknir.benediktorri.is/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Launareiknir {{TAX_YEAR}} á Íslandi">
-  <meta name="twitter:description" content="Reiknaðu nettólaun, brúttólaun og skatt á Íslandi með einföldum launareikni fyrir {{TAX_YEAR}}.">
+  <meta name="twitter:title" content="Launareiknir á Íslandi">
+  <meta name="twitter:description" content="Reiknaðu nettólaun, brúttólaun og skatt á Íslandi með einföldum launareikni.">
   <meta name="referrer" content="no-referrer">
   <meta name="google-site-verification" content="d1awxVT1mu-ORgdfFxVSTtlvQqYJ4lh547JEboOcgcc">
   <meta name="rabbit-verification" content="rbt_7928a0f5f02052ca38ef63049b0d5cf7">
@@ -53,7 +53,7 @@
       <div class="site-header__inner">
         <div>
           <h1 class="site-header__title">Launareiknir fyrir nettólaun á Íslandi</h1>
-          <p class="site-header__subtitle">Brúttólaun, skattur og lífeyrir {{TAX_YEAR}}</p>
+          <p class="site-header__subtitle">Brúttólaun, skattur og lífeyrir <span data-tax="YEAR"></span></p>
         </div>
         <div class="site-header__controls">
           <a
@@ -90,7 +90,7 @@
               <rect x="11.42" y="11.98" width="1.5" height="2" transform="rotate(45 11.42 11.98)"/>
             </svg>
           </button>
-          <span class="site-header__badge">BOP | {{TAX_YEAR}}</span>
+          <span class="site-header__badge" data-annual hidden>BOP | <span data-tax="YEAR"></span></span>
         </div>
       </div>
     </div>
@@ -101,21 +101,21 @@
     <div class="container site-main__stack">
       <section class="seo-intro" aria-labelledby="seo-intro-title">
         <div class="seo-intro__content">
-          <h2 id="seo-intro-title">Reiknaðu nettólaun, brúttólaun og skatt á Íslandi fyrir {{TAX_YEAR}}</h2>
+          <h2 id="seo-intro-title">Reiknaðu nettólaun, brúttólaun og skatt á Íslandi <span data-tax="YEAR"></span></h2>
           <p>
             Þessi launareiknir sýnir hvernig brúttólaun skiptast í nettólaun,
             staðgreiðslu, persónuafslátt og lífeyrissjóði. Reiknivélin er miðuð við mánaðarlaun
-            og byggir á opinberum staðgreiðslureglum fyrir árið {{TAX_YEAR}}.
+            og byggir á opinberum staðgreiðslureglum.
           </p>
-          <p>
-            Þú getur séð áhrif persónuafsláttar, {{TAX_EMPLOYEE_PENSION}} lífeyrissjóðsiðgjalds og séreignarsparnaðar.
+          <p data-annual hidden>
+            Þú getur séð áhrif persónuafsláttar, <span data-tax="EMPLOYEE_PENSION"></span> lífeyrissjóðsiðgjalds og séreignarsparnaðar.
             Markmiðið er að gera samanburð á brúttólaunum og nettólaunum einfaldan og setja fram
             á myndrænan hátt fyrir launafólk á Íslandi.
           </p>
         </div>
       </section>
 
-      <section class="calculator-section" aria-label="Núverandi skattkerfi {{TAX_YEAR}}">
+      <section class="calculator-section" aria-label="Núverandi skattkerfi">
         <div id="current-calculator-root"><p role="status">Reiknivélin bíður eftir staðfestingu gildistíma skattaprófíls.</p></div>
       </section>
 
@@ -134,12 +134,12 @@
               séreign. Reiknivélin hentar því bæði til að meta launatilboð og til að skilja betur
               muninn á brúttólaunum og nettólaunum á Íslandi.
             </p>
-            <h3>Útreikningur skref fyrir skref</h3>
-            <p>
-              Reiknivélin notar opinberar staðgreiðslureglur Íslands fyrir árið {{TAX_YEAR}}. Fyrst eru dregin
-              álagningarframlög (lífeyrissjóður {{TAX_EMPLOYEE_PENSION}} og valkvæð séreign 0–{{TAX_ADDITIONAL_MAX}}) frá brúttólaunum til að
+            <h3 data-annual hidden>Útreikningur skref fyrir skref</h3>
+            <p data-annual hidden>
+              Reiknivélin notar opinberar staðgreiðslureglur Íslands. Fyrst eru dregin
+              álagningarframlög (lífeyrissjóður <span data-tax="EMPLOYEE_PENSION"></span> og valkvæð séreign 0–<span data-tax="ADDITIONAL_MAX"></span>) frá brúttólaunum til að
               finna skattstofn. Síðan er staðgreiðsla reiknuð af skattstofni í þrepum:
-              {{TAX_BRACKETS}}. Loks er persónuafsláttur ({{TAX_ALLOWANCE}} kr./mánuð) dreginn
+              <span data-tax="BRACKETS"></span> Loks er persónuafsláttur (<span data-tax="ALLOWANCE"></span> kr./mánuð) dreginn
               frá útreiknaðri staðgreiðslu. Nettólaun eru þá fundin með því að draga heildariðgjöld og
               staðgreiðslu frá brúttólaunum.
             </p>
@@ -191,10 +191,10 @@
       <details class="source-panel">
         <summary class="source-panel__summary">Forsendur og heimildir</summary>
         <div class="source-panel__body">
-          <p>
-            Útreikningur miðast við staðgreiðslureglur {{TAX_YEAR}}. Persónuafsláttur
+          <p data-annual hidden>
+            Útreikningur miðast við staðgreiðslureglur <span data-tax="YEAR"></span>. Persónuafsláttur
             er dreginn frá útreiknaðri staðgreiðslu (ekki frá skattstofni).
-            Lífeyrissjóðsgjald ({{TAX_EMPLOYEE_PENSION}}) dregur úr skattstofni. Séreign er
+            Lífeyrissjóðsgjald (<span data-tax="EMPLOYEE_PENSION"></span>) dregur úr skattstofni. Séreign er
             frádráttarbær á sama hátt.
           </p>
           <p>
@@ -203,14 +203,12 @@
             mótframlag í lífeyrissjóð ásamt séreignarframlagi launagreiðanda reiknast af
             brúttólaunum að viðbættu orlofi.
           </p>
-          <p>
+          <p data-annual hidden>
             Athugið: Þessi útreikningur er einungis til viðmiðunar. Nákvæmar tölur
-            geta verið mismunandi eftir aðstæðum hverju sinni. Kostnaður launagreiðanda í reiknivélinni er undirsamtala launa og lífeyrisframlaga; tryggingagjald ({{TAX_SOCIAL_SECURITY}}) og önnur launatengd gjöld eru ekki meðtalin.
-            Skattaprófíll staðfestur {{TAX_VERIFIED_AT}}; gildir til {{TAX_UNTIL}} (ekki meðtalið).
+            geta verið mismunandi eftir aðstæðum hverju sinni. Kostnaður launagreiðanda í reiknivélinni er undirsamtala launa og lífeyrisframlaga; tryggingagjald (<span data-tax="SOCIAL_SECURITY"></span>) og önnur launatengd gjöld eru ekki meðtalin.
+            Skattaprófíll staðfestur <span data-tax="VERIFIED_AT"></span>; gildir til <span data-tax="UNTIL"></span> (ekki meðtalið).
           </p>
-          <ul class="source-list">
-            {{TAX_SOURCE_LINKS}}
-          </ul>
+          <ul class="source-list" data-tax="SOURCE_LINKS"></ul>
         </div>
       </details>
     </div>
